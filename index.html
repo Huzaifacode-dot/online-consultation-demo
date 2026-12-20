@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><title>Nalam Online Clinic</title></head><body data-page="home">
+<main>
+<section class="band deep hero"><div class="wrap two"><div>
+<h1 id="h1">See your doctor from home, anywhere in Tamil Nadu</h1>
+<p id="sub">Choose a time, pay online and meet by secure video call. Confirmation and reminders arrive on WhatsApp.</p>
+<div class="row"><a class="btn hot" href="book.html" id="cta">Book a consultation</a><button id="lang" lang="ta">தமிழ்</button></div>
+<p style="margin-top:22px" id="next"></p></div><div id="art"></div></div></section>
+<section class="band tint" id="services"><div class="wrap"><h2>Consultations and fees</h2><p>You see the full fee before you pay. Fees shown are samples.</p><div class="three" id="svc"></div></div></section>
+<section class="band"><div class="wrap"><h2>How your online visit works</h2><ol class="steps">
+<li><h3>Pick a time</h3>Only slots the doctor has opened are shown.</li><li><h3>Share your history</h3>A short form, so the call starts with your concern.</li><li><h3>Pay securely</h3>UPI, card or net banking through Razorpay.</li><li><h3>Join the video call</h3>Your Google Meet link arrives with the confirmation.</li></ol></div></section>
+<section class="band deep"><div class="wrap two"><div><h2>About the doctor</h2><p>This section introduces the doctor in their own words: how they work, what they treat and what patients can expect.</p><p>A real photograph goes here.</p></div>
+<dl style="align-content:start"><dt style="color:#fff">Name</dt><dd>To be provided</dd><dt style="color:#fff">Qualification</dt><dd>To be provided</dd><dt style="color:#fff">Registration no.</dt><dd>To be provided</dd><dt style="color:#fff">Languages</dt><dd>To be provided</dd></dl></div></section>
+<section class="band"><div class="wrap two"><div><h2>Before your call</h2><p>Sit somewhere quiet and well lit. Keep recent reports, prescriptions and a list of current medicines nearby. Test your camera and join five minutes early.</p><p>If the patient is a child, a parent or guardian must be on the call.</p></div><div>
+<details open><summary>What if my internet drops?</summary><p>Rejoin with the same link. If that fails, the clinic contacts you on your registered number.</p></details>
+<details><summary>Can I reschedule?</summary><p>Yes. Reply to your WhatsApp confirmation, and the clinic will offer open times.</p></details>
+<details><summary>How do I book a follow-up?</summary><p>Choose Follow-up when booking. The clinic can also send you a direct link.</p></details>
+<details><summary>Who can see my records?</summary><p>Only the doctor and staff they authorise.</p></details></div></div></section></main>
+<script src="app.js"></script><script>
+$('#art').innerHTML=kolam(4);
+$('#svc').innerHTML=CFG.services.map(s=>`<div class="svc"><h3>${s.name}</h3><b>${rs(s.fee)}</b><p>${s.min} minutes by video</p><p>${s.text}</p><a class="btn" href="book.html?service=${s.id}">Book ${s.name.toLowerCase()}</a></div>`).join('');
+const n=nextSlot();if(n)$('#next').textContent=`Next opening: ${nice(n.date)}, ${t12(n.time)} IST`;
+const T={en:[$('#h1').textContent,$('#sub').textContent,$('#cta').textContent,'தமிழ்'],ta:['வீட்டிலிருந்தே மருத்துவரை சந்தியுங்கள்','நேரத்தைத் தேர்ந்தெடுத்து, ஆன்லைனில் கட்டணம் செலுத்தி, வீடியோ அழைப்பில் பேசுங்கள். உறுதிப்படுத்தலும் நினைவூட்டலும் WhatsApp-இல் வரும்.','முன்பதிவு செய்யுங்கள்','English']};
+let l='en';$('#lang').onclick=()=>{l=l==='en'?'ta':'en';['#h1','#sub','#cta','#lang'].forEach((s,i)=>{$(s).textContent=T[l][i];$(s).lang=i===3?(l==='en'?'ta':'en'):l})};
+</script></body></html>

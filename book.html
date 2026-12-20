@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><title>Book a consultation</title></head><body data-page="book">
+<main class="band"><div class="wrap"><h1 style="font-size:36px">Book a consultation</h1><div class="bar" id="bar"></div><div class="two"><form id="f" novalidate></form><aside class="sum" id="sum"></aside></div></div></main>
+<dialog id="pay"><h2>Simulated payment</h2><p>On the live site, Razorpay Checkout opens here. The booking is confirmed only after the server verifies Razorpay's payment signature.</p><p>No money moves in this demo.</p><div class="row"><button class="hot" id="ok">Simulate success</button><button id="fail">Simulate failure</button></div></dialog>
+<script src="app.js"></script><script>
+const q=new URLSearchParams(location.search),src={wa:'WhatsApp',ig:'Instagram'}[q.get('from')]||'Website';
+let step=0,done=null,msg='';const B={service:svc(q.get('service'))?q.get('service'):'first',date:'',time:''};
+const open=id=>{const o=[];for(let i=0;i<14&&o.length<7;i++)if(slots(day(i),id).length)o.push(day(i));return o};
+const fld=(k,l,a='',h='')=>`<label>${l} ${h?`<small>${h}</small>`:''}<input id="${k}" name="${k}" value="${esc(B[k])}" ${a}></label>`;
+const area=(k,l,r)=>`<label>${l}<textarea id="${k}" name="${k}" rows="3" ${r?'required':''}>${esc(B[k])}</textarea></label>`;
+const nav=t=>`<p class="err" role="alert">${esc(msg)}</p><div class="row">${step?'<button type="button" id="back">Back</button>':''}<button class="hot">${t}</button></div>`;
+const V=[()=>{const ds=open(B.service);if(!ds.includes(B.date))B.date=ds[0]||'';const ts=B.date?slots(B.date,B.service):[];if(!ts.includes(B.time))B.time='';
+ return`<h2>Choose a time</h2><label>Consultation<select id="service">${CFG.services.map(s=>`<option value="${s.id}" ${s.id===B.service?'selected':''}>${s.name}, ${s.min} min, ${rs(s.fee)}</option>`).join('')}</select></label><h3>Day</h3><div class="chips">${ds.map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===B.date}">${nice(d)}</button>`).join('')||'No open days in the next two weeks.'}</div><h3>Time (IST)</h3><div class="chips">${ts.map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===B.time}">${t12(t)}</button>`).join('')}</div>${nav('Continue')}`},
+()=>`<h2>Patient details</h2><p>Please use made-up details in this demo.</p>${fld('name','Full name','required autocomplete="name"')}${fld('age','Age','required type="number" min="0" max="120"')}${fld('phone','WhatsApp number','required type="tel" pattern="[0-9+ ]{7,16}"')}${fld('email','Email','required type="email"')}${fld('guardian','Guardian name','','Needed if the patient is under 18')}${nav('Continue')}`,
+()=>`<h2>Case history</h2>${area('concern','What would you like help with?',1)}${area('history','Past conditions or surgeries')}${area('meds','Current medicines')}${area('allergy','Allergies')}${nav('Continue')}`,
+()=>`<h2>Consent and payment</h2><label class="ck"><input type="checkbox" id="c1" required><span>I agree to a consultation by video and understand its limits. <a href="policies.html#consent" target="_blank">Read the consent</a></span></label><label class="ck"><input type="checkbox" id="c2" required><span>I allow the clinic to store my health details for my care. <a href="policies.html#privacy" target="_blank">Read the privacy policy</a></span></label><label class="ck"><input type="checkbox" id="c3" required><span>This is not an emergency.</span></label><label class="ck"><input type="checkbox" id="wa" ${B.wa===false?'':'checked'}><span>Send booking updates on WhatsApp (optional)</span></label>${nav('Pay '+rs(svc(B.service).fee))}`];
+function draw(){
+ $('#bar').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('');
+ const s=svc(B.service);
+ $('#sum').innerHTML=`<h3>Your booking</h3><dl><dt>Visit</dt><dd>${s.name}</dd><dt>Length</dt><dd>${s.min} minutes</dd><dt>Day</dt><dd>${B.date?nice(B.date):'Not chosen'}</dd><dt>Time</dt><dd>${B.time?t12(B.time)+' IST':'Not chosen'}</dd><dt>Fee</dt><dd>${rs(s.fee)}</dd></dl>${done&&done.wa?`<h3>WhatsApp message</h3><div class="m" style="max-width:none">Hello ${esc(done.name)}, your ${s.name.toLowerCase()} is confirmed for ${nice(done.date)} at ${t12(done.time)} IST.\nBooking: ${done.id}\nReminders: 24 hours and 1 hour before.</div>`:''}`;
+ if(done){$('#f').innerHTML=`<h2 tabindex="-1">Booking confirmed</h2><p>Booking number <b>${done.id}</b>. On the live site, a unique Google Meet link is created and sent now.</p><div class="row"><button type="button" class="hot" id="ics">Add to calendar</button><a class="btn" href="admin.html">See it in the doctor dashboard</a></div>`;$('#ics').onclick=ics;return}
+ $('#f').innerHTML=V[step]();msg='';
+ $$('[data-d]').forEach(b=>b.onclick=()=>{B.date=b.dataset.d;B.time='';draw()});
+ $$('[data-t]').forEach(b=>b.onclick=()=>{B.time=b.dataset.t;draw()});
+ if($('#service'))$('#service').onchange=e=>{B.service=e.target.value;draw()};
+ if($('#back'))$('#back').onclick=()=>{keep();step--;draw()}}
+const keep=()=>{$$('#f input:not([type=checkbox]),#f textarea').forEach(i=>B[i.name]=i.value.trim());if($('#wa'))B.wa=$('#wa').checked};
+$('#f').onsubmit=e=>{e.preventDefault();keep();
+ if(step===0&&!B.time)msg='Choose a time to continue.';
+ else if(!$('#f').checkValidity()){$('#f').reportValidity();return}
+ else if(step===1&&!B.name)msg='Enter the patient name.';
+ else if(step===1&&+B.age<18&&!B.guardian)msg='Enter a guardian name for a patient under 18.';
+ else if(step===2&&!B.concern)msg='Tell the doctor what you would like help with.';
+ if(msg)return draw();
+ if(step===3)return $('#pay').showModal();
+ step++;draw();scrollTo(0,0)};
+$('#fail').onclick=()=>{$('#pay').close();msg='Payment did not go through. Nothing was booked. Please try again.';draw()};
+$('#ok').onclick=()=>{$('#pay').close();
+ if(!slots(B.date,B.service).includes(B.time)){step=0;msg='That time was just taken. Please choose another.';return draw()}
+ const id='DEMO-'+(Math.max(100,...DB.appts.map(a=>+a.id.slice(5)))+1);
+ done={...B,id,fee:svc(B.service).fee,source:src,status:'paid',consentAt:new Date().toISOString(),log:['Confirmation '+(B.wa?'on WhatsApp':'by email')]};
+ DB.appts.push(done);save();step=4;draw();scrollTo(0,0)};
+function ics(){const z=m=>new Date(new Date(done.date+'T'+done.time+':00+05:30').getTime()+m*6e4).toISOString().replace(/[-:]|\.\d{3}/g,'');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Clinic demo//EN','BEGIN:VEVENT','UID:'+done.id+'@demo.example','DTSTAMP:'+z(0),'DTSTART:'+z(0),'DTEND:'+z(svc(done.service).min),'SUMMARY:Online consultation','END:VEVENT','END:VCALENDAR'].join('\r\n')],{type:'text/calendar'}));a.download=done.id+'.ics';a.click()}
+draw();
+</script></body></html>

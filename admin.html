@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><title>Doctor dashboard</title></head><body data-page="admin">
+<main>
+<section class="band deep" style="padding-block:32px"><div class="wrap"><h1 style="font-size:36px">Doctor dashboard</h1><p>Open here for the demo. The live version requires a staff login.</p><div class="kpi" id="kpi"></div></div></section>
+<section class="band" style="padding-block:40px"><div class="wrap"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Appointments</h2><div class="row"><button id="csv">Export CSV</button><button id="reset">Reset demo</button></div></div>
+<div class="row" style="margin:18px 0"><label style="flex:1 1 220px;margin:0">Search<input id="s" placeholder="Name or booking number"></label><label style="flex:0 1 200px;margin:0">Show<select id="w"><option value="up">Today and upcoming</option><option value="past">Past</option><option value="all">All</option></select></label></div>
+<p id="say" role="status" style="font-weight:600;color:var(--ok)"></p><div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Patient</th><th>Visit</th><th>Source</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></div></section>
+<section class="band tint"><div class="wrap two"><div><h2>Availability</h2><p>Changes here update the booking page at once.</p><div id="hrs"></div><label style="margin-top:18px">Block a date<input type="date" id="bd"></label><div class="row"><button id="bb">Block date</button><span id="bl" class="row"></span></div></div>
+<div><h2>Where bookings come from</h2><div id="an"></div><h2 style="margin-top:36px">Fees by visit type</h2><div id="an2"></div></div></div></section></main>
+<dialog id="dlg"><div id="rec"></div><button id="cl">Close</button></dialog>
+<script src="app.js"></script><script>
+const N=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],today=day(0);
+const say=t=>$('#say').textContent=t,live=()=>DB.appts.filter(a=>a.status!=='cancelled');
+const bars=(o,f)=>{const m=Math.max(1,...Object.values(o));return Object.entries(o).map(([k,v])=>`<div class="hb" style="grid-template-columns:130px 1fr 64px"><span>${esc(k)}</span><i style="width:${v/m*100}%"></i><b>${f(v)}</b></div>`).join('')};
+const group=(k,v)=>live().reduce((o,a)=>(o[k(a)]=(o[k(a)]||0)+v(a),o),{});
+function list(){const q=$('#s').value.toLowerCase(),w=$('#w').value;
+ return DB.appts.filter(a=>(a.name+a.id).toLowerCase().includes(q)&&(w==='all'||(w==='up')===(a.date>=today))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
+function draw(){load();
+ const T=live().filter(a=>a.date===today),L=live();
+ $('#kpi').innerHTML=[[T.length,'appointments today'],[L.filter(a=>a.date>today).length,'upcoming'],[rs(L.reduce((s,a)=>s+a.fee,0)),'fees received'],[new Set(L.map(a=>a.phone)).size,'patients']].map(k=>`<div><b>${k[0]}</b>${k[1]}</div>`).join('');
+ $('#rows').innerHTML=list().map(a=>`<tr><td><b>${a.date===today?'Today':nice(a.date)}</b>, ${t12(a.time)}</td><td>${esc(a.name)}<br><small>${a.id}</small></td><td>${svc(a.service).name}</td><td>${a.source}</td><td><span class="tag ${a.status}">${{paid:'Paid',completed:'Completed','no-show':'No-show',cancelled:'Cancelled'}[a.status]}</span></td><td><div class="row" style="gap:6px"><button data-a="open" data-id="${a.id}">Record</button>${a.status==='paid'?`<button data-a="remind" data-id="${a.id}">Remind</button><button data-a="done" data-id="${a.id}">Complete</button>`:''}</div></td></tr>`).join('')||'<tr><td colspan="6">No appointments match.</td></tr>';
+ $('#hrs').innerHTML=DB.hours.map((h,i)=>`<label class="ck" style="margin:8px 0"><input type="checkbox" data-h="${i}" ${h.on?'checked':''}><span><b>${N[i]}</b> ${h.on?'10 am to 1 pm, 5 to 8 pm':'Closed'}</span></label>`).join('');
+ $('#bl').innerHTML=DB.blocked.map(d=>`<button data-u="${d}" aria-label="Unblock ${nice(d)}">${nice(d)} ×</button>`).join('');
+ $('#an').innerHTML=bars(group(a=>a.source,()=>1),v=>v);$('#an2').innerHTML=bars(group(a=>svc(a.service).name,a=>a.fee),rs)}
+function record(a){$('#rec').innerHTML=`<h2>${esc(a.name)}</h2><dl>${[['Booking',a.id],['Age',a.age],['Phone',a.phone],['Email',a.email],['Guardian',a.guardian||'Not applicable'],['Concern',a.concern],['Past history',a.history||'Not given'],['Medicines',a.meds||'Not given'],['Allergies',a.allergy||'Not given'],['Activity',a.log.join('; ')||'None yet']].map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><label>Doctor's notes<textarea id="notes" rows="3">${esc(a.notes)}</textarea></label><div class="row" style="margin-bottom:12px"><button class="hot" id="sv">Save notes</button>${a.status==='paid'?'<button id="ns">Mark no-show</button><button id="cx">Cancel booking</button>':''}</div>`;
+ const fin=t=>{save();draw();$('#dlg').close();say(t)};
+ $('#sv').onclick=()=>{a.notes=$('#notes').value;fin('Notes saved.')};
+ if($('#ns'))$('#ns').onclick=()=>{a.status='no-show';fin('Marked as no-show.')};
+ if($('#cx'))$('#cx').onclick=()=>{a.status='cancelled';fin('Cancelled. The slot is open again. Refunds are handled in Razorpay.')};
+ $('#dlg').showModal()}
+$('#rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=DB.appts.find(x=>x.id===b.dataset.id);
+ if(b.dataset.a==='open')return record(a);
+ if(b.dataset.a==='remind'){a.log.push('Reminder sent (simulated)');say('Simulated WhatsApp reminder to '+a.name+'.')}
+ else{a.status='completed';a.log.push('Follow-up link sent (simulated)');say('Completed. Simulated follow-up link sent to '+a.name+'.')}
+ save();draw()};
+$('#hrs').onchange=e=>{DB.hours[e.target.dataset.h].on=e.target.checked;save();draw()};
+$('#bb').onclick=()=>{const d=$('#bd').value;if(d&&!DB.blocked.includes(d)){DB.blocked.push(d);save();draw()}};
+$('#bl').onclick=e=>{const d=e.target.dataset.u;if(d){DB.blocked=DB.blocked.filter(x=>x!==d);save();draw()}};
+$('#s').oninput=$('#w').onchange=draw;$('#cl').onclick=()=>$('#dlg').close();
+$('#reset').onclick=()=>{DB=seed();save();draw();say('Demo data reset.')};
+$('#csv').onclick=()=>{const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},k=['id','date','time','name','phone','service','fee','status','source'];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[k.join(','),...list().map(r=>k.map(x=>c(r[x])).join(','))].join('\n')],{type:'text/csv'}));a.download='appointments.csv';a.click()};
+addEventListener('storage',draw);draw();
+</script></body></html>

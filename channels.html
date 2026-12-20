@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><title>WhatsApp and Instagram</title></head><body data-page="channels">
+<main><section class="band"><div class="wrap two"><div><h1>From a message to a booking</h1><p>Try the chat. It answers routine questions, shows open times from the same calendar as the website, and hands over to a person when asked.</p>
+<h3>What patients receive</h3><dl><dt>At once</dt><dd>Enquiry reply and booking link</dd><dt>After payment</dt><dd>Confirmation and video link</dd><dt>24 hours before</dt><dd>Reminder</dd><dt>1 hour before</dt><dd>Reminder with joining link</dd><dt>After the visit</dt><dd>Follow-up link</dd></dl>
+<p>No health details are requested in chat. Those stay in the website's patient form.</p></div>
+<div class="phone"><div class="top">Nalam Online Clinic<small>WhatsApp simulation</small></div><div class="log" id="log" role="log"></div><div class="qr" id="qr"></div></div></div></section>
+<section class="band tint"><div class="wrap two"><div class="ig" style="background:#fff"><div class="row"><span id="av" style="flex:none"></span><div><b>nalam.online.clinic</b><br>Doctor, online consultation</div></div><p style="margin:14px 0">Video consultations across Tamil Nadu<br>Tamil and English<br>Not for emergencies: call 108</p><a class="btn hot" href="book.html?from=ig">Book appointment</a><div class="posts" id="posts"></div></div>
+<div><h2>Instagram, set up to bring enquiries</h2><p>A professional profile, clear bio, booking button and matching post templates. Keywords in direct messages get a reply with the booking link or WhatsApp chat.</p><p>The dashboard records the source of every booking, so the doctor can see which channel works. Book from this profile and check it.</p></div></div></section></main>
+<script src="app.js"></script><script>
+const log=$('#log'),add=(t,me)=>{const d=document.createElement('div');d.className='m'+(me?' me':'');if(t.startsWith('<a'))d.innerHTML=t;else d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight};
+const R={'Book appointment':()=>{const n=nextSlot();add(n?`The next opening is ${nice(n.date)} at ${t12(n.time)} IST.\nChoose any open time here:`:'No times are open right now. The clinic will message you.');if(n)add('<a href="book.html?from=wa">Open the booking page</a>')},
+'Fees':()=>add(CFG.services.map(s=>`${s.name}: ${rs(s.fee)} (${s.min} min)`).join('\n')),
+'How it works':()=>add('1. Choose a time\n2. Fill in the patient form\n3. Pay online\n4. Join by Google Meet'),
+'Reschedule':()=>add('Please send your booking number. The clinic will reply with open times.'),
+'தமிழ்':()=>add('வணக்கம்! முன்பதிவு செய்ய "Book appointment" என்பதைத் தேர்ந்தெடுக்கவும்.'),
+'Talk to a person':()=>add('A team member will reply during clinic hours. Automated replies are paused for this chat.\nIn an emergency, call 108 or 112.')};
+$('#qr').innerHTML=Object.keys(R).map(k=>`<button>${k}</button>`).join('');
+$('#qr').onclick=e=>{const k=e.target.textContent;if(R[k]&&e.target.tagName==='BUTTON'){add(k,1);R[k]()}};
+add('Vanakkam! Welcome to Nalam Online Clinic. How can we help?\nThis service is not for emergencies. Call 108 or 112.');
+$('#av').innerHTML=kolam(2);
+$('#posts').innerHTML=[['How to prepare for a video visit','#0a4a5c','#fff'],['Open times this week','#ffc93c','#10272e'],['Bring your reports','#c8174f','#fff'],['Follow-ups from home','#c8174f','#fff'],['Your privacy matters','#0a4a5c','#fff'],['Questions to ask','#ffc93c','#10272e']].map(p=>`<div style="background:${p[1]};color:${p[2]}">${p[0]}</div>`).join('');
+</script></body></html>
